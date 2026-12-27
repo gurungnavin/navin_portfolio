@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import "lenis/dist/lenis.css";
 import { ThemeProvider } from "@/components/theme/theme-provider";
+import { MotionProvider } from "@/components/motion/motion-provider";
 import { SmoothScroll } from "@/components/motion/smooth-scroll";
 import { siteConfig } from "@/content/site";
 import { ColorProvider } from "@/components/theme/color-provider";
@@ -23,8 +24,12 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteConfig.url),
   title: `${siteConfig.name} — ${siteConfig.role}`,
   description: siteConfig.description,
+  // Pages fill in their own title and description for these.
+  openGraph: { type: "website", siteName: siteConfig.name },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({
@@ -39,26 +44,28 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col">
-        <BootProvider>
-          <Preloader />
+        <MotionProvider>
+          <BootProvider>
+            <Preloader />
 
-          <ThemeProvider
-            attribute="class"
-            defaultTheme="dark"
-            enableSystem
-            disableTransitionOnChange
-          >
-            <ColorProvider>
-              <SmoothScroll>
-                <MenuProvider>
-                  <Navbar />
-                  <MenuPanel />
-                  {children}
-                </MenuProvider>
-              </SmoothScroll>
-            </ColorProvider>
-          </ThemeProvider>
-        </BootProvider>
+            <ThemeProvider
+              attribute="class"
+              defaultTheme="dark"
+              enableSystem
+              disableTransitionOnChange
+            >
+              <ColorProvider>
+                <SmoothScroll>
+                  <MenuProvider>
+                    <Navbar />
+                    <MenuPanel />
+                    {children}
+                  </MenuProvider>
+                </SmoothScroll>
+              </ColorProvider>
+            </ThemeProvider>
+          </BootProvider>
+        </MotionProvider>
       </body>
     </html>
   );

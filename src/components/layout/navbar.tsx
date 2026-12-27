@@ -1,21 +1,22 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, useScroll, useSpring } from "motion/react";
 import { Menu } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useLenis } from "lenis/react";
+import { SectionLink } from "@/components/motion/section-link";
+import { useSectionScroll } from "@/components/motion/use-section-scroll";
 import { useMenu } from "@/components/layout/menu-provider";
 import { SettingsMenu } from "@/components/theme/settings-menu";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { navLinks } from "@/content/site";
 
 export function Navbar() {
-  const { setOpen } = useMenu();
+  const { open, setOpen, triggerRef } = useMenu();
   const [scrolled, setScrolled] = useState(false);
   const { scrollYProgress } = useScroll();
   const pathname = usePathname();
-  const lenis = useLenis();
+  const scrollToSection = useSectionScroll();
   const progress = useSpring(scrollYProgress, {
     stiffness: 120,
     damping: 30,
@@ -31,27 +32,8 @@ export function Navbar() {
   // 他ページから /#section で来た場合、スクロール後に # を消す
   useEffect(() => {
     if (pathname !== "/" || !window.location.hash) return;
-    const el = document.getElementById(window.location.hash.slice(1));
-    if (el && lenis) lenis.scrollTo(el);
-    else el?.scrollIntoView();
-    window.history.replaceState(null, "", "/");
-  }, [pathname, lenis]);
-
-  // smooth-scroll to a section; if not on home, navigate there first
-  function handleSectionClick(
-    e: React.MouseEvent<HTMLAnchorElement>,
-    href: string
-  ) {
-    if (!href.startsWith("/#")) return; // real pages (e.g. /blog) navigate normally
-    const id = href.replace("/#", "");
-    if (pathname === "/") {
-      e.preventDefault();
-      const el = document.getElementById(id);
-      if (el && lenis) lenis.scrollTo(el);
-      else el?.scrollIntoView({ behavior: "smooth" });
-      window.history.replaceState(null, "", "/");
-    }
-  }
+    scrollToSection(window.location.hash.slice(1));
+  }, [pathname, scrollToSection]);
 
   return (
     <header
@@ -65,38 +47,43 @@ export function Navbar() {
       />
 
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
-        <Link
+        <SectionLink
           href="/#home"
-          onClick={(e) => handleSectionClick(e, "/#home")}
           className="font-mono text-sm font-bold tracking-widest"
         >
-          NG<span className="text-primary">.</span>
-        </Link>
+          NG<span className="text-accent-text">.</span>
+        </SectionLink>
 
         <div className="flex items-center gap-6">
           <nav className="hidden items-center gap-6 lg:flex">
             {navLinks.map((link) => (
-              <Link
+              <SectionLink
                 key={link.href}
                 href={link.href}
-                onClick={(e) => handleSectionClick(e, link.href)}
-                className="group flex items-baseline gap-1.5 font-mono text-sm text-muted-foreground transition-colors hover:text-primary"
+                className="group flex items-baseline gap-2 font-mono text-sm text-muted-foreground transition-colors hover:text-accent-text"
               >
-                <span className="text-[10px] text-primary/60">{link.num}</span>
+                <span className="text-xs text-accent-text">{link.num}</span>
                 {link.label}
-              </Link>
+              </SectionLink>
             ))}
           </nav>
 
-          <SettingsMenu />
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <SettingsMenu />
 
-          <button
-            onClick={() => setOpen(true)}
-            aria-label="Open menu"
-            className="flex size-9 items-center justify-center border border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary lg:hidden"
-          >
-            <Menu className="size-4" />
-          </button>
+            <button
+              ref={triggerRef}
+              type="button"
+              onClick={() => setOpen(true)}
+              aria-label="Open menu"
+              aria-haspopup="dialog"
+              aria-expanded={open}
+              className="flex size-11 shrink-0 items-center justify-center border border-border text-muted-foreground transition-colors hover:border-primary hover:text-accent-text lg:hidden"
+            >
+              <Menu className="size-4" />
+            </button>
+          </div>
         </div>
       </div>
     </header>

@@ -7,6 +7,7 @@ import { siteConfig } from "@/content/site";
 export const metadata: Metadata = {
   title: `Blog — ${siteConfig.name}`,
   description: "Writing on development, design, and things I build.",
+  robots: { index: siteConfig.showBlog },
 };
 
 function formatDate(date: string) {
@@ -25,14 +26,14 @@ export default function BlogIndex() {
     <main className="mx-auto min-h-screen max-w-4xl px-6 pb-24 pt-32">
       <Link
         href="/"
-        className="mb-12 inline-flex items-center gap-2 font-mono text-xs text-muted-foreground transition-colors hover:text-primary"
+        className="mb-12 inline-flex items-center gap-2 font-mono text-xs text-muted-foreground transition-colors hover:text-accent-text"
       >
         <ArrowLeft className="size-3.5" />
         back
       </Link>
 
       <p className="mb-3 font-mono text-xs tracking-widest text-muted-foreground">
-        // BLOG
+        {"// BLOG"}
       </p>
       <h1 className="mb-12 text-4xl font-bold tracking-tight sm:text-6xl">
         Writing
@@ -51,7 +52,7 @@ export default function BlogIndex() {
                 className="group flex flex-col gap-3 py-8 transition-colors sm:flex-row sm:items-baseline sm:justify-between"
               >
                 <div className="max-w-xl">
-                  <h2 className="text-2xl font-bold tracking-tight transition-colors group-hover:text-primary">
+                  <h2 className="text-2xl font-bold tracking-tight transition-colors group-hover:text-accent-text">
                     {post.title}
                   </h2>
                   <p className="mt-2 text-muted-foreground">
@@ -61,7 +62,7 @@ export default function BlogIndex() {
                     {post.tags.map((tag) => (
                       <span
                         key={tag}
-                        className="border border-border px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest text-muted-foreground"
+                        className="border border-border px-2 py-0.5 font-mono text-xs uppercase tracking-widest text-muted-foreground"
                       >
                         {tag}
                       </span>

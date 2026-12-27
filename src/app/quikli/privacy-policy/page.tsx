@@ -63,9 +63,9 @@ export default async function PrivacyPolicyPage({ searchParams }: Props) {
               <div className="group flex h-full flex-col gap-6 border border-border p-6 transition-colors hover:border-primary">
                 <div className="flex items-start justify-between">
                   <div className="flex size-11 items-center justify-center border border-border transition-colors group-hover:border-primary">
-                    <Icon className="size-5 text-muted-foreground transition-colors group-hover:text-primary" />
+                    <Icon className="size-5 text-muted-foreground transition-colors group-hover:text-accent-text" />
                   </div>
-                  <span className="font-mono text-[10px] tracking-widest text-muted-foreground/60">
+                  <span aria-hidden className="font-mono text-xs tracking-widest text-muted-foreground">
                     {`FIG.${String(index + 1).padStart(2, "0")}`}
                   </span>
                 </div>
@@ -110,7 +110,7 @@ export default async function PrivacyPolicyPage({ searchParams }: Props) {
                         href={link.href}
                         target="_blank"
                         rel="noreferrer"
-                        className="group inline-flex items-center gap-1.5 border border-border px-3 py-2 font-mono text-xs transition-colors hover:border-primary hover:text-primary"
+                        className="group inline-flex items-center gap-1.5 border border-border px-3 py-2 font-mono text-xs transition-colors hover:border-primary hover:text-accent-text"
                       >
                         {link.label}
                         <ArrowUpRight className="size-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
@@ -122,7 +122,7 @@ export default async function PrivacyPolicyPage({ searchParams }: Props) {
                 {section.id === "contact" && (
                   <a
                     href={`mailto:${quikliApp.supportEmail}`}
-                    className="mt-6 inline-flex items-center gap-2 text-lg font-bold tracking-tight text-foreground transition-colors hover:text-primary"
+                    className="mt-6 inline-flex items-center gap-2 text-lg font-bold tracking-tight text-foreground transition-colors hover:text-accent-text"
                   >
                     {quikliApp.supportEmail}
                     <ArrowUpRight className="size-4" />

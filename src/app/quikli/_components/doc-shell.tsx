@@ -25,7 +25,7 @@ export function DocShell({ lang, basePath, label, title, intro, meta, children }
           <div className="mb-12 flex items-center justify-between gap-4">
             <Link
               href="/"
-              className="inline-flex items-center gap-2 font-mono text-xs text-muted-foreground transition-colors hover:text-primary"
+              className="inline-flex items-center gap-2 font-mono text-xs text-muted-foreground transition-colors hover:text-accent-text"
             >
               <ArrowLeft className="size-3.5" />
               back

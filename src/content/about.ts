@@ -16,14 +16,8 @@ export const about = {
     { key: "LOCATION", value: "Tokyo, JP" },
     { key: "FOCUS", value: "Full-Stack Development" },
     { key: "STACK", value: "Next.js · React Native · FastAPI" },
-    { key: "EXP", value: "2.5+ years" },
   ],
   status: "open to opportunities",
-  stats: [
-    { value: "12+", label: "projects shipped" },
-    { value: "2.5+", label: "years experience" },
-    { value: "10+", label: "technologies" },
-  ],
 } as const;
 
 export type About = typeof about;

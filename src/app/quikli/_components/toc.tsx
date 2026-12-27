@@ -43,7 +43,7 @@ export function Toc({ label, items }: TocProps) {
     const el = document.getElementById(id);
     if (!el) return;
     if (lenis) lenis.scrollTo(el, { offset: SCROLL_OFFSET });
-    else el.scrollIntoView({ behavior: "smooth" });
+    else el.scrollIntoView();
     setOpen(false);
   };
 
@@ -66,7 +66,7 @@ export function Toc({ label, items }: TocProps) {
                   : "border-border text-muted-foreground hover:text-foreground"
               )}
             >
-              <span className="font-mono text-[10px] tracking-widest opacity-60">
+              <span className="font-mono text-xs tracking-widest">
                 {String(index + 1).padStart(2, "0")}
               </span>
               {item.title}
@@ -94,7 +94,7 @@ export function Toc({ label, items }: TocProps) {
           className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left"
         >
           <span className="flex items-baseline gap-3 text-sm">
-            <span className="font-mono text-[10px] tracking-widest text-muted-foreground">
+            <span className="font-mono text-xs tracking-widest text-muted-foreground">
               {String(activeIndex + 1).padStart(2, "0")}
             </span>
             {items[activeIndex]?.title ?? label}
