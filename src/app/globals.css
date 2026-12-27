@@ -29,6 +29,7 @@
   --color-destructive: var(--destructive);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
   --color-muted-foreground: var(--muted-foreground);
   --color-muted: var(--muted);
   --color-secondary-foreground: var(--secondary-foreground);
@@ -51,7 +52,7 @@
 :root {
   --background: #ffffff;
   --foreground: #14151a;
-  --card: #ffffff;
+  --card: #f7f7f8;
   --card-foreground: #14151a;
   --popover: #ffffff;
   --popover-foreground: #14151a;
@@ -62,6 +63,8 @@
   --muted: #f4f4f5;
   --muted-foreground: #6b6b70;
   --accent: #eab308;
+  /* accent for text, at least 4.5:1. ColorProvider sets the inner variable. */
+  --accent-text: var(--accent-text-light, #8c6b05);
   --accent-foreground: #14151a;
   --destructive: #dc2626;
   --border: #e4e4e7;
@@ -86,9 +89,9 @@
 .dark {
   --background: #0a0b0d;
   --foreground: #e6e7ea;
-  --card: #0f1114;
+  --card: #121418;
   --card-foreground: #e6e7ea;
-  --popover: #0f1114;
+  --popover: #121418;
   --popover-foreground: #e6e7ea;
   --primary: #f5c518;
   --primary-foreground: #0a0b0d;
@@ -97,6 +100,7 @@
   --muted: #16181d;
   --muted-foreground: #8b8f98;
   --accent: #f5c518;
+  --accent-text: var(--accent-text-dark, #f5c518);
   --accent-foreground: #0a0b0d;
   --destructive: #ef4444;
   --border: #23262d;
@@ -138,6 +142,25 @@
   background-size: 50% 33.333%;
 }
 
+/* Grid for the About photo, desktop only. No line crosses the face: it sits between the
+   vertical lines and above the first horizontal one. */
+@media (min-width: 1024px) {
+  .portrait-grid {
+    --line: linear-gradient(var(--background), var(--background));
+    background-image: var(--line), var(--line), var(--line), var(--line);
+    background-repeat: no-repeat;
+    background-size: 1px 100%, 1px 100%, 100% 1px, 100% 1px;
+    background-position: 33.333% 0, 66.667% 0, 0 50%, 0 75%;
+  }
+}
+
+/* On phones the section padding equals the navbar height, so leave a small gap after a jump. */
+@media (max-width: 639px) {
+  main > section:not(#home) {
+    scroll-margin-top: 1rem;
+  }
+}
+
 [data-lenis-prevent] {
   overscroll-behavior: contain;
 }
@@ -171,7 +194,7 @@
   font-weight: 700;
 }
 .prose-blog a {
-  color: var(--primary);
+  color: var(--accent-text);
   text-decoration: underline;
   text-underline-offset: 2px;
 }

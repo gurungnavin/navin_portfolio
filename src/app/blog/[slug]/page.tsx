@@ -21,6 +21,7 @@ export async function generateMetadata({
   return {
     title: `${post.title} — ${siteConfig.name}`,
     description: post.description,
+    robots: { index: siteConfig.showBlog },
   };
 }
 
@@ -46,7 +47,7 @@ export default async function PostPage({
     <main className="mx-auto min-h-screen max-w-2xl px-6 pb-24 pt-32">
       <Link
         href="/blog"
-        className="mb-12 inline-flex items-center gap-2 font-mono text-xs text-muted-foreground transition-colors hover:text-primary"
+        className="mb-12 inline-flex items-center gap-2 font-mono text-xs text-muted-foreground transition-colors hover:text-accent-text"
       >
         <ArrowLeft className="size-3.5" />
         all posts
@@ -57,7 +58,7 @@ export default async function PostPage({
           {post.tags.map((tag) => (
             <span
               key={tag}
-              className="border border-border px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest text-muted-foreground"
+              className="border border-border px-2 py-0.5 font-mono text-xs uppercase tracking-widest text-muted-foreground"
             >
               {tag}
             </span>

@@ -2,18 +2,20 @@
 
 import Image from "next/image";
 import { Reveal } from "@/components/motion/reveal";
+import { StoryMascot } from "@/components/mascot/story";
 import { about } from "@/content/about";
+import { sectionLabel } from "@/content/site";
 
 export function About() {
   return (
     <section
       id="about"
-      className="relative border-t border-border py-24 sm:py-32"
+      className="relative border-t border-border py-16 sm:py-24"
     >
       <div className="mx-auto max-w-7xl px-6">
         <Reveal>
           <p className="mb-12 font-mono text-xs tracking-widest text-muted-foreground">
-            02 / ABOUT
+            {sectionLabel("about")}
           </p>
         </Reveal>
 
@@ -21,7 +23,7 @@ export function About() {
           {/* photo */}
           <Reveal>
             <div className="relative">
-              <div className="relative h-[380px] w-full overflow-hidden border border-border sm:h-[460px]">
+              <div className="relative h-96 w-full overflow-hidden border border-border sm:h-[464px]">
                 <Image
                   src={about.photo.src}
                   alt={about.photo.alt}
@@ -29,11 +31,11 @@ export function About() {
                   sizes="(max-width: 1024px) 100vw, 38vw"
                   className="object-cover object-top"
                 />
-                <div className="photo-grid pointer-events-none absolute inset-0 opacity-80" />
+                <div className="portrait-grid pointer-events-none absolute inset-0 opacity-80" />
               </div>
               <div
                 aria-hidden
-                className="absolute -bottom-3 -right-3 -z-10 size-20 bg-primary/30"
+                className="absolute -bottom-4 -right-4 -z-10 size-20 bg-primary/30"
               />
             </div>
           </Reveal>
@@ -60,17 +62,17 @@ export function About() {
                             href={link.href}
                             target="_blank"
                             rel="noreferrer"
-                            className="font-medium text-foreground underline decoration-primary decoration-2 underline-offset-4 transition-colors hover:text-primary"
+                            className="font-medium text-foreground underline decoration-primary decoration-2 underline-offset-4 transition-colors hover:text-accent-text"
                           >
                             {part}
                           </a>
                           {/* ホバー時に説明カードを表示 */}
                           <span
                             role="tooltip"
-                            className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-3 w-72 -translate-x-1/2 translate-y-1 border border-border bg-background p-4 text-left text-sm leading-relaxed text-muted-foreground opacity-0 shadow-lg transition-all duration-200 group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:translate-y-0 group-hover:opacity-100"
+                            className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-3 w-72 -translate-x-1/2 translate-y-1 border border-border bg-card p-4 text-left text-sm leading-relaxed text-muted-foreground opacity-0 transition-all duration-150 group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:translate-y-0 group-hover:opacity-100"
                           >
                             {link.note}
-                            <span className="mt-2 block font-mono text-[10px] tracking-widest text-primary">
+                            <span className="mt-2 block font-mono text-xs tracking-widest text-accent-text">
                               WIKIPEDIA ↗
                             </span>
                           </span>
@@ -83,22 +85,22 @@ export function About() {
             </Reveal>
 
             {/* data-sheet */}
-            <Reveal delay={0.2}>
-              <dl className="mt-8 border border-border font-mono text-sm">
+            <Reveal delay={0.1}>
+              <dl className="mt-8 border border-border bg-card font-mono text-sm">
                 {about.spec.map((row) => (
                   <div
                     key={row.key}
-                    className="flex items-center justify-between border-b border-border px-4 py-2.5 last:border-b-0"
+                    className="flex items-center justify-between gap-4 border-b border-border px-4 py-3"
                   >
                     <dt className="text-muted-foreground">{row.key}</dt>
-                    <dd>{row.value}</dd>
+                    <dd className="text-right">{row.value}</dd>
                   </div>
                 ))}
-                <div className="flex items-center justify-between px-4 py-2.5">
+                <div className="flex items-center justify-between gap-4 px-4 py-3">
                   <dt className="text-muted-foreground">STATUS</dt>
                   <dd className="flex items-center gap-2">
                     <span className="relative flex size-2">
-                      <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary opacity-75" />
+                      <span className="absolute inline-flex size-full animate-ping motion-reduce:animate-none rounded-full bg-primary opacity-75" />
                       <span className="relative inline-flex size-2 rounded-full bg-primary" />
                     </span>
                     {about.status}
@@ -108,20 +110,17 @@ export function About() {
             </Reveal>
           </div>
         </div>
+      </div>
 
-        {/* stat row */}
-        <Reveal delay={0.1}>
-          <div className="mt-16 grid grid-cols-3 gap-4 border-t border-border pt-10">
-            {about.stats.map((s) => (
-              <div key={s.label}>
-                <div className="text-3xl font-bold sm:text-5xl">{s.value}</div>
-                <div className="mt-1 font-mono text-xs text-muted-foreground">
-                  {s.label}
-                </div>
-              </div>
-            ))}
-          </div>
-        </Reveal>
+      {/* Pochi waits on the line below the section */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 mx-auto max-w-7xl px-6">
+        <div className="relative">
+          <StoryMascot
+            slot="aboutPochi"
+            name="pochi"
+            className="absolute -bottom-1 right-0 w-14 sm:w-18"
+          />
+        </div>
       </div>
     </section>
   );

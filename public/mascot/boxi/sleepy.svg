@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="248" viewBox="0 0 240 248" fill="none">
+  <ellipse id="shadow" cx="120" cy="232" rx="60" ry="8" fill="#EDE3E5"/>
+  <g id="feet" fill="#8B6BE8">
+    <rect x="88" y="196" width="20" height="28" rx="8"/>
+    <rect x="132" y="196" width="20" height="28" rx="8"/>
+  </g>
+  <path id="handle" d="M104 40Q120 16 136 40" stroke="#8B6BE8" stroke-width="8" stroke-linecap="round"/>
+  <rect id="body" x="48" y="56" width="144" height="152" rx="48" fill="#CFC2F6"/>
+  <g id="cheeks" fill="#BBA8F2">
+    <ellipse cx="68" cy="128" rx="10" ry="6"/>
+    <ellipse cx="172" cy="128" rx="10" ry="6"/>
+  </g>
+  <rect id="badge" x="88" y="140" width="64" height="52" rx="16" fill="#FBF7F3"/>
+  <path id="check" d="M104 166L116 178L136 156" stroke="#8B6BE8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <g id="face">
+    <path d="M82 108H106M134 108H158" stroke="#2B1E24" stroke-width="7" stroke-linecap="round"/>
+    <path d="M114 126H126" stroke="#2B1E24" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <path id="zzz" d="M200 36.5H216.5L200 54.5H216.5" stroke="#7A6A72" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

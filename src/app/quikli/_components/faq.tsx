@@ -30,13 +30,13 @@ export function Faq({ items }: FaqProps) {
               className="group flex w-full items-center justify-between gap-6 py-6 text-left"
             >
               <span className="flex items-baseline gap-4">
-                <span className="font-mono text-[10px] tracking-widest text-muted-foreground">
+                <span className="font-mono text-xs tracking-widest text-muted-foreground">
                   {String(index + 1).padStart(2, "0")}
                 </span>
                 <span
                   className={cn(
-                    "text-lg font-bold tracking-tight transition-colors group-hover:text-primary",
-                    open && "text-primary"
+                    "text-lg font-bold tracking-tight transition-colors group-hover:text-accent-text",
+                    open && "text-accent-text"
                   )}
                 >
                   {item.q}
@@ -45,7 +45,7 @@ export function Faq({ items }: FaqProps) {
               <Plus
                 className={cn(
                   "size-4 shrink-0 text-muted-foreground transition-transform duration-300",
-                  open && "rotate-45 text-primary"
+                  open && "rotate-45 text-accent-text"
                 )}
               />
             </button>

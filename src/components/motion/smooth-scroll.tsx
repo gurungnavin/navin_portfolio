@@ -1,19 +1,11 @@
 "use client";
 
 import { ReactLenis } from "lenis/react";
-import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 
 export function SmoothScroll({ children }: { children: ReactNode }) {
-  const [reduced, setReduced] = useState(false);
-
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReduced(mq.matches);
-    const onChange = () => setReduced(mq.matches);
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
+  const reduced = useReducedMotion();
 
   if (reduced) return <>{children}</>;
 

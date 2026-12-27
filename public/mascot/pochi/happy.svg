@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="248" viewBox="0 0 240 248" fill="none">
+  <ellipse id="shadow" cx="120" cy="236" rx="68" ry="10" fill="#EDE3E5"/>
+  <g id="feet" fill="#E35D78">
+    <circle cx="92" cy="216" r="12"/>
+    <circle cx="148" cy="216" r="12"/>
+  </g>
+  <path id="body" d="M52 96Q52 72 76 72H164Q188 72 188 96V168Q188 208 152 208H88Q52 208 52 168Z" fill="#F4B8C3"/>
+  <rect id="zip" x="52" y="64" width="136" height="28" rx="14" fill="#E35D78"/>
+  <path id="stitches" d="M68 78H166" stroke="#FBF7F3" stroke-width="4" stroke-dasharray="6.1 5.45" stroke-dashoffset="3.05"/>
+  <path id="string" d="M176 86V110" stroke="#E35D78" stroke-width="4"/>
+  <circle id="pull" cx="176" cy="78" r="10" fill="#FBF7F3"/>
+  <rect id="tag" x="160" y="108" width="32" height="32" rx="8" fill="#FBF7F3"/>
+  <path id="check" d="M168 124L174 130L186 118" stroke="#2E9E6A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <g id="cheeks" fill="#EC8FA1">
+    <ellipse cx="80" cy="164" rx="10" ry="6"/>
+    <ellipse cx="156" cy="164" rx="10" ry="6"/>
+  </g>
+  <g id="face">
+    <path d="M84 142Q96 126 108 142M128 142Q140 126 152 142" stroke="#2B1E24" stroke-width="6" stroke-linecap="round"/>
+    <path d="M104 162H132Q118 182 104 162Z" fill="#2B1E24"/>
+  </g>
+</svg>

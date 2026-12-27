@@ -9,7 +9,7 @@ export function Footer() {
 
   const toTop = () => {
     if (lenis) lenis.scrollTo(0);
-    else window.scrollTo({ top: 0, behavior: "smooth" });
+    else window.scrollTo(0, 0);
   };
 
   return (
@@ -21,7 +21,7 @@ export function Footer() {
         <span className="hidden sm:block">built with next.js</span>
         <button
           onClick={toTop}
-          className="flex items-center gap-1.5 transition-colors hover:text-primary"
+          className="flex items-center gap-1.5 transition-colors hover:text-accent-text"
         >
           top
           <ArrowUp className="size-3.5" />

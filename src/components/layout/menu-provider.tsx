@@ -1,21 +1,34 @@
 "use client";
 
-import { createContext, useContext, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from "react";
 
-type MenuContextValue = { open: boolean; setOpen: (v: boolean) => void };
+type MenuContextValue = {
+  open: boolean;
+  setOpen: (v: boolean) => void;
+  // The button that opens the menu. Focus returns to it on close.
+  triggerRef: RefObject<HTMLButtonElement | null>;
+};
 
-const MenuContext = createContext<MenuContextValue>({
-  open: false,
-  setOpen: () => {},
-});
+const MenuContext = createContext<MenuContextValue | null>(null);
 
 export function MenuProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
-  return (
-    <MenuContext.Provider value={{ open, setOpen }}>
-      {children}
-    </MenuContext.Provider>
-  );
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const value = useMemo(() => ({ open, setOpen, triggerRef }), [open]);
+
+  return <MenuContext.Provider value={value}>{children}</MenuContext.Provider>;
 }
 
-export const useMenu = () => useContext(MenuContext);
+export function useMenu() {
+  const ctx = useContext(MenuContext);
+  if (!ctx) throw new Error("useMenu must be used within MenuProvider");
+  return ctx;
+}

@@ -61,21 +61,21 @@ export default async function SupportPage({ searchParams }: Props) {
             >
               <div className="flex items-start justify-between">
                 <div className="flex size-11 items-center justify-center border border-border transition-colors group-hover:border-primary">
-                  <Mail className="size-5 text-muted-foreground transition-colors group-hover:text-primary" />
+                  <Mail className="size-5 text-muted-foreground transition-colors group-hover:text-accent-text" />
                 </div>
-                <span className="font-mono text-[10px] tracking-widest text-muted-foreground/60">FIG.01</span>
+                <span aria-hidden className="font-mono text-xs tracking-widest text-muted-foreground">FIG.01</span>
               </div>
               <div>
-                <p className="font-mono text-[10px] tracking-widest text-muted-foreground">
+                <p className="font-mono text-xs tracking-widest text-muted-foreground">
                   {doc.contact.title.toUpperCase()}
                 </p>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{doc.contact.body}</p>
-                <p className="mt-4 flex items-center gap-1 text-lg font-bold tracking-tight transition-colors group-hover:text-primary">
+                <p className="mt-4 flex items-center gap-1 text-lg font-bold tracking-tight transition-colors group-hover:text-accent-text">
                   {doc.contact.cta}
                   <ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                 </p>
               </div>
-              <p className="border-t border-border pt-4 font-mono text-[11px] leading-relaxed text-muted-foreground">
+              <p className="border-t border-border pt-4 font-mono text-xs leading-relaxed text-muted-foreground">
                 {doc.contact.note}
               </p>
             </a>
@@ -83,7 +83,7 @@ export default async function SupportPage({ searchParams }: Props) {
 
           <Reveal delay={0.2}>
             <div className="border border-border p-6">
-              <p className="mb-4 font-mono text-[10px] tracking-widest text-muted-foreground">
+              <p className="mb-4 font-mono text-xs tracking-widest text-muted-foreground">
                 {doc.info.title.toUpperCase()}
               </p>
               <dl className="flex flex-col gap-3 text-sm">
@@ -96,7 +96,7 @@ export default async function SupportPage({ searchParams }: Props) {
               </dl>
               <Link
                 href={privacyHref}
-                className="group mt-6 flex items-center justify-between border-t border-border pt-4 text-sm font-medium transition-colors hover:text-primary"
+                className="group mt-6 flex items-center justify-between border-t border-border pt-4 text-sm font-medium transition-colors hover:text-accent-text"
               >
                 {doc.info.privacyLabel}
                 <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />

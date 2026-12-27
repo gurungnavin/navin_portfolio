@@ -1,11 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { useBoot } from "@/components/layout/boot-provider";
 
 const STORAGE_KEY = "visited";
+
+// Timeline in ms, 4.3s in total: counter 1.5s, WELCOME 2.2s (text is in by 0.9s, then
+// holds still for 1.3s), exit 0.6s (zoom + fade-out).
+const BOOT_END = 1500;
+const ZOOM_START = 3700;
+const INTRO_END = 4050;
+const FADE_OUT = 250;
 
 const TESTS = [
   "theme system",
@@ -21,187 +28,186 @@ const TESTS = [
 ];
 
 const springy = {
-  hidden: { opacity: 0, y: 60, scale: 0.7 },
+  hidden: { opacity: 0, y: 40, scale: 0.8 },
   show: (i: number) => ({
     opacity: 1,
     y: 0,
     scale: 1,
     transition: {
       type: "spring" as const,
-      stiffness: 320,
-      damping: 12,
-      delay: i * 0.08,
+      stiffness: 520,
+      damping: 24,
+      delay: i * 0.07,
     },
   }),
 };
 
+type Decision = "pending" | "play" | "skip";
+
+const subscribe = () => () => {};
+
+// The answer depends on browser state, so the server and hydration render use "pending".
+function decide(): Decision {
+  try {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return "skip";
+    return sessionStorage.getItem(STORAGE_KEY) === "1" ? "skip" : "play";
+  } catch {
+    return "skip";
+  }
+}
+
+function Intro({ onZoom, onDone }: { onZoom: () => void; onDone: () => void }) {
+  const [progress, setProgress] = useState(0);
+  const [phase, setPhase] = useState<"boot" | "welcome" | "zoom">("boot");
+
+  // Everything started here is undone in the cleanup, so a re-run simply restarts the intro.
+  useEffect(() => {
+    const root = document.documentElement;
+    const previousOverflow = root.style.overflow;
+    root.style.overflow = "hidden";
+
+    const start = performance.now();
+    let raf = requestAnimationFrame(function tick(now) {
+      const p = Math.min(Math.max(now - start, 0) / (BOOT_END - 100), 1);
+      setProgress(1 - (1 - p) ** 2);
+      if (p < 1) raf = requestAnimationFrame(tick);
+    });
+
+    const timers = [
+      setTimeout(() => setPhase("welcome"), BOOT_END),
+      setTimeout(() => {
+        setPhase("zoom");
+        onZoom();
+      }, ZOOM_START),
+      setTimeout(onDone, INTRO_END),
+    ];
+
+    window.addEventListener("click", onDone);
+    window.addEventListener("keydown", onDone);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      timers.forEach(clearTimeout);
+      window.removeEventListener("click", onDone);
+      window.removeEventListener("keydown", onDone);
+      root.style.overflow = previousOverflow;
+    };
+  }, [onZoom, onDone]);
+
+  const count = Math.round(progress * 100);
+  const passed = Math.floor(progress * TESTS.length);
+  const zooming = phase === "zoom";
+
+  return (
+    <>
+      <div className="flex items-center justify-between font-mono text-xs tracking-widest text-muted-foreground">
+        <span>{"// SYSTEM BOOT"}</span>
+        <span>FIG.00</span>
+      </div>
+
+      {phase === "boot" ? (
+        <div className="flex flex-1 flex-col justify-center">
+          {/* big counter */}
+          <div className="mb-8 flex items-end justify-between">
+            <span className="font-mono text-7xl font-bold tabular-nums leading-none sm:text-9xl">
+              {String(count).padStart(3, "0")}
+              <span className="text-accent-text">%</span>
+            </span>
+          </div>
+          <div className="mb-8 h-0.75 w-full bg-border">
+            <div className="h-0.75 bg-primary" style={{ width: `${count}%` }} />
+          </div>
+
+          {/* test lines */}
+          <div className="mx-auto w-full max-w-2xl space-y-1.5 font-mono text-xs sm:text-sm">
+            {TESTS.map((t, i) => (
+              <div
+                key={t}
+                className={`flex items-center gap-3 ${i < passed ? "opacity-100" : "opacity-0"}`}
+              >
+                <span className="font-bold text-accent-text">PASS</span>
+                <span className="text-accent-text">✓</span>
+                <span className="text-muted-foreground">{t}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <motion.div
+          className="flex flex-1 flex-col items-center justify-center gap-2"
+          animate={zooming ? { scale: 14, opacity: 0 } : { scale: 1, opacity: 1 }}
+          transition={{
+            duration: zooming ? (INTRO_END - ZOOM_START) / 1000 : 0,
+            ease: [0.5, 0, 0.5, 1],
+          }}
+        >
+          <div className="flex gap-3 overflow-visible">
+            {"WELCOME".split("").map((ch, i) => (
+              <motion.span
+                key={i}
+                custom={i}
+                variants={springy}
+                initial="hidden"
+                animate="show"
+                className="text-4xl font-black tracking-tight text-accent-text min-[400px]:text-5xl sm:text-8xl"
+              >
+                {ch}
+              </motion.span>
+            ))}
+          </div>
+          <motion.p
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, delay: 0.5 }}
+            className="font-mono text-sm tracking-[0.3em] text-muted-foreground sm:text-lg"
+          >
+            TO MY PORTFOLIO
+          </motion.p>
+        </motion.div>
+      )}
+
+      <div className="font-mono text-xs text-muted-foreground">
+        navin gurung · portfolio
+      </div>
+    </>
+  );
+}
+
 export function Preloader() {
-  const reduce = useReducedMotion();
-  const [show, setShow] = useState(false);
-  const [phase, setPhase] = useState<"boot" | "welcome">("boot");
-  const [count, setCount] = useState(0);
-  const [passed, setPassed] = useState(0);
-  const [zooming, setZooming] = useState(false);
-  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const { setBooted } = useBoot();
   const pathname = usePathname();
+  const decision = useSyncExternalStore<Decision>(subscribe, decide, () => "pending");
+  const [done, setDone] = useState(false);
+  const [{ onZoom, onDone }] = useState(() => ({
+    onZoom: () => setBooted(true),
+    onDone: () => {
+      // Marked as seen only once it ends, so an effect re-run can't cut it short.
+      try {
+        sessionStorage.setItem(STORAGE_KEY, "1");
+      } catch {}
+      setBooted(true);
+      setDone(true);
+    },
+  }));
 
-useEffect(() => {
-  // トップページ以外、または同一セッションで表示済みならスキップ
-  let visited = false;
-  try {
-    visited = sessionStorage.getItem(STORAGE_KEY) === "1";
-  } catch {}
+  const show = decision === "play" && !done && pathname === "/";
 
-  if (reduce || pathname !== "/" || visited) {
-    setBooted(true);
-    return;
-  }
-
-  try {
-    sessionStorage.setItem(STORAGE_KEY, "1");
-  } catch {}
-
-  setShow(true);
-  document.body.style.overflow = "hidden";
-
-  const duration = 3000;
-  const start = performance.now();
-  let raf = 0;
-
-  const tick = (now: number) => {
-    const p = Math.min((now - start) / duration, 1);
-    const eased = 1 - Math.pow(1 - p, 2);
-    setCount(Math.round(eased * 100));
-    setPassed(Math.floor(eased * TESTS.length));
-    if (p < 1) {
-      raf = requestAnimationFrame(tick);
-    } else {
-      setCount(100);
-      setPassed(TESTS.length);
-      const toWelcome = setTimeout(() => setPhase("welcome"), 500);
-      const toZoom = setTimeout(() => {
-        setZooming(true);
-        setBooted(true);
-      }, 500 + 1900);
-      const toEnd = setTimeout(() => {
-        setShow(false);
-        document.body.style.overflow = "";
-      }, 500 + 1900 + 1200);
-      timers.current.push(toWelcome, toZoom, toEnd);
-    }
-  };
-  raf = requestAnimationFrame(tick);
-
-  return () => {
-    cancelAnimationFrame(raf);
-    timers.current.forEach(clearTimeout);
-    document.body.style.overflow = "";
-  };
-}, [reduce, pathname, setBooted]);
+  useEffect(() => {
+    if (decision !== "pending" && !show) setBooted(true);
+  }, [decision, show, setBooted]);
 
   return (
     <AnimatePresence>
       {show && (
         <motion.div
-          className="fixed inset-0 z-100 flex flex-col bg-background p-6 sm:p-10"
+          aria-hidden
+          data-lenis-prevent
+          data-intro
+          className="fixed inset-0 z-100 flex flex-col overflow-hidden bg-background p-6 sm:p-10"
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.8, ease: [0.76, 0, 0.24, 1] }}
+          transition={{ duration: FADE_OUT / 1000 }}
         >
-          <div className="flex items-center justify-between font-mono text-xs tracking-widest text-muted-foreground">
-            <span>// SYSTEM BOOT</span>
-            <span>FIG.00</span>
-          </div>
-
-          <AnimatePresence mode="wait">
-            {phase === "boot" ? (
-              <motion.div
-                key="boot"
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.3 }}
-                className="flex flex-1 flex-col justify-center"
-              >
-                {/* big counter */}
-                <div className="mb-8 flex items-end justify-between">
-                  <span className="font-mono text-7xl font-bold tabular-nums leading-none sm:text-9xl">
-                    {String(count).padStart(3, "0")}
-                    <span className="text-primary">%</span>
-                  </span>
-                </div>
-                <div className="mb-8 h-0.75 w-full bg-border">
-                  <div
-                    className="h-0.75 bg-primary transition-none"
-                    style={{ width: `${count}%` }}
-                  />
-                </div>
-
-                {/* test lines */}
-                <div className="mx-auto w-full max-w-2xl space-y-1.5 font-mono text-xs sm:text-sm">
-                  {TESTS.map((t, i) => (
-                    <div
-                      key={t}
-                      className={`flex items-center gap-3 transition-opacity duration-200 ${
-                        i < passed ? "opacity-100" : "opacity-0"
-                      }`}
-                    >
-                      <span className="text-primary font-bold">PASS</span>
-                      <span className="text-primary">✓</span>
-                      <span className="text-muted-foreground">{t}</span>
-                    </div>
-                  ))}
-                </div>
-              </motion.div>
-            ) : (
-              <motion.div
-                key="welcome"
-                className="flex flex-1 flex-col items-center justify-center gap-2"
-                animate={
-                  zooming ? { scale: 14, opacity: 0 } : { scale: 1, opacity: 1 }
-                }
-                transition={
-                  zooming
-                    ? {
-                        scale: { duration: 1.1, ease: [0.7, 0, 0.84, 0] },
-                        opacity: { duration: 1.1, ease: "linear" },
-                      }
-                    : { duration: 0 }
-                }
-                style={{ transformOrigin: "center center" }}
-              >
-                <div className="flex gap-3 overflow-visible">
-                  {"WELCOME".split("").map((ch, i) => (
-                    <motion.span
-                      key={i}
-                      custom={i}
-                      variants={springy}
-                      initial="hidden"
-                      animate="show"
-                      className="text-5xl font-black tracking-tight text-primary sm:text-8xl"
-                    >
-                      {ch}
-                    </motion.span>
-                  ))}
-                </div>
-                <motion.p
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{
-                    type: "spring",
-                    stiffness: 300,
-                    damping: 14,
-                    delay: 0.8,
-                  }}
-                  className="font-mono text-sm tracking-[0.3em] text-muted-foreground sm:text-lg"
-                >
-                  TO MY PORTFOLIO
-                </motion.p>
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          <div className="font-mono text-xs text-muted-foreground">
-            navin gurung · portfolio
-          </div>
+          <Intro onZoom={onZoom} onDone={onDone} />
         </motion.div>
       )}
     </AnimatePresence>

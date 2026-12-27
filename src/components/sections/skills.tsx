@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion, type Variants } from "motion/react";
+import { motion, type Variants } from "motion/react";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 import {
   IconBrandReact,
   IconBrandNextjs,
@@ -19,7 +20,8 @@ import {
 } from "@tabler/icons-react";
 import type { ComponentType } from "react";
 import { Reveal } from "@/components/motion/reveal";
-import { skills } from "@/content/skills";
+import { sectionLabel } from "@/content/site";
+import { skillGroups } from "@/content/skills";
 
 const ICONS: Record<string, ComponentType<IconProps>> = {
   react: IconBrandReact,
@@ -50,11 +52,11 @@ export function Skills() {
   const reduce = useReducedMotion();
 
   return (
-    <section id="skills" className="relative border-t border-border py-24 sm:py-32">
+    <section id="skills" className="relative border-t border-border py-16 sm:py-24">
       <div className="mx-auto max-w-7xl px-6">
         <Reveal>
           <p className="mb-4 font-mono text-xs tracking-widest text-muted-foreground">
-            03 / SKILLS
+            {sectionLabel("skills")}
           </p>
         </Reveal>
         <Reveal delay={0.1}>
@@ -63,35 +65,43 @@ export function Skills() {
           </h2>
         </Reveal>
 
-        <motion.ul
+        <motion.div
           variants={container}
           initial={reduce ? false : "hidden"}
           whileInView="show"
           viewport={{ once: true, margin: "-80px" }}
-          className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4"
+          className="grid gap-4 md:grid-cols-3"
         >
-          {skills.map((skill) => {
-            const Icon = ICONS[skill.icon] ?? IconCode;
-            return (
-              <motion.li
-                key={skill.name}
-                variants={item}
-                className="group flex items-center gap-3 border border-border px-4 py-4 transition-colors hover:border-primary"
-              >
-                <Icon
-                  className="size-6 shrink-0 text-muted-foreground transition-colors group-hover:text-primary"
-                  stroke={1.5}
-                />
-                <span className="font-mono text-sm transition-colors group-hover:text-primary">
-                  {skill.name}
-                </span>
-                <span className="ml-auto font-mono text-[10px] text-muted-foreground/50">
-                  0{skills.indexOf(skill) + 1}
-                </span>
-              </motion.li>
-            );
-          })}
-        </motion.ul>
+          {skillGroups.map((group) => (
+            <motion.div
+              key={group.label}
+              variants={item}
+              className="border border-border bg-card p-6"
+            >
+              <h3 className="border-b border-border pb-4 font-mono text-sm text-muted-foreground">
+                {group.label}
+              </h3>
+              <ul className="mt-4">
+                {group.skills.map((skill) => {
+                  const Icon = ICONS[skill.icon] ?? IconCode;
+                  return (
+                    <li
+                      key={skill.name}
+                      className="group flex items-center gap-4 py-2 transition-colors hover:text-accent-text"
+                    >
+                      <Icon
+                        aria-hidden
+                        className="size-6 shrink-0 text-muted-foreground transition-colors group-hover:text-accent-text"
+                        stroke={1.5}
+                      />
+                      <span className="font-mono text-sm">{skill.name}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </motion.div>
+          ))}
+        </motion.div>
       </div>
     </section>
   );

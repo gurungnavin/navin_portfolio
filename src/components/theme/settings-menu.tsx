@@ -2,8 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Settings, Sun, Moon } from "lucide-react";
-import { useTheme } from "next-themes";
+import { Settings } from "lucide-react";
 import { useAccent } from "@/components/theme/color-provider";
 
 const PRESETS = ["#f5c518", "#3b82f6", "#22c55e", "#ef4444", "#a855f7", "#f97316"];
@@ -11,7 +10,6 @@ const PRESETS = ["#f5c518", "#3b82f6", "#22c55e", "#ef4444", "#a855f7", "#f97316
 export function SettingsMenu() {
   const [open, setOpen] = useState(false);
   const { accent, setAccent, reset } = useAccent();
-  const { setTheme, resolvedTheme } = useTheme();
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -30,29 +28,31 @@ export function SettingsMenu() {
 
   return (
     <div ref={ref} className="relative">
-      <motion.button
+      <button
+        type="button"
         onClick={() => setOpen((v) => !v)}
         aria-label="Settings"
         aria-expanded={open}
-        whileHover={{ rotate: 90 }}
-        transition={{ duration: 0.6, ease: "easeInOut" }}
-        className="flex size-9 items-center justify-center border border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+        className="group flex size-11 shrink-0 items-center justify-center border border-border text-muted-foreground transition-colors hover:border-primary hover:text-accent-text"
       >
-        <Settings className="size-4" />
-      </motion.button>
+        <Settings
+          aria-hidden
+          className="size-4 transition-transform duration-200 group-hover:rotate-90 motion-reduce:transition-none motion-reduce:group-hover:rotate-none"
+        />
+      </button>
 
       <AnimatePresence>
         {open && (
           <motion.div
-            initial={{ opacity: 0, scale: 0.9, y: -8 }}
+            initial={{ opacity: 0, scale: 0.96, y: -8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.9, y: -8 }}
+            exit={{ opacity: 0, scale: 0.96, y: -8 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             style={{ transformOrigin: "top right" }}
-            className="absolute right-0 top-11 z-50 w-44 border border-border bg-card p-4"
+            className="absolute right-0 top-13 z-50 w-44 border border-border bg-card p-4"
           >
-            <p className="mb-3 font-mono text-[10px] tracking-widest text-muted-foreground">
-              // ACCENT
+            <p className="mb-3 font-mono text-xs tracking-widest text-muted-foreground">
+              {"// ACCENT"}
             </p>
             <div className="mb-4 grid grid-cols-3 gap-2">
               {PRESETS.map((c) => (
@@ -69,7 +69,7 @@ export function SettingsMenu() {
               ))}
             </div>
 
-            <div className="mb-4 flex items-center gap-2">
+            <div className="flex items-center gap-2">
               <input
                 type="color"
                 value={accent}
@@ -79,26 +79,11 @@ export function SettingsMenu() {
               />
               <button
                 onClick={reset}
-                className="font-mono text-xs text-muted-foreground hover:text-primary"
+                className="font-mono text-xs text-muted-foreground hover:text-accent-text"
               >
                 reset
               </button>
             </div>
-
-            <p className="mb-2 font-mono text-[10px] tracking-widest text-muted-foreground">
-              // THEME
-            </p>
-            <button
-              onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
-              className="flex w-full items-center justify-between border border-border px-3 py-2 font-mono text-xs transition-colors hover:border-primary hover:text-primary"
-            >
-              <span>{resolvedTheme === "dark" ? "dark" : "light"}</span>
-              {resolvedTheme === "dark" ? (
-                <Moon className="size-3.5" />
-              ) : (
-                <Sun className="size-3.5" />
-              )}
-            </button>
           </motion.div>
         )}
       </AnimatePresence>

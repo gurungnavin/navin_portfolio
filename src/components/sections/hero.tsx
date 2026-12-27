@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import {
   motion,
-  useReducedMotion,
   useScroll,
   useTransform,
   useMotionValue,
@@ -11,7 +10,10 @@ import {
   type Variants,
 } from "motion/react";
 import { ArrowDown } from "lucide-react";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { useBoot } from "@/components/layout/boot-provider";
+import { HeroKiki } from "@/components/mascot/hero-kiki";
+import { SectionLink } from "@/components/motion/section-link";
 import { siteConfig } from "@/content/site";
 
 const ROLES = ["Full-Stack Developer", "Mobile App Builder", "Problem Solver"];
@@ -26,36 +28,42 @@ const item: Variants = {
   show: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] },
+    transition: { duration: 0.4, ease: [0.22, 1, 0.36, 1] },
   },
 };
 
+type TypeState = { word: number; length: number; deleting: boolean };
+
+function nextTypeState(state: TypeState, words: string[]): TypeState {
+  const { word, length, deleting } = state;
+  if (!deleting) {
+    const full = length >= words[word].length;
+    return full ? { ...state, deleting: true } : { ...state, length: length + 1 };
+  }
+  if (length > 0) return { ...state, length: length - 1 };
+  return { word: (word + 1) % words.length, length: 0, deleting: false };
+}
+
 function useTypewriter(words: string[], enabled: boolean) {
-  const [text, setText] = useState("");
-  const [i, setI] = useState(0);
-  const [deleting, setDeleting] = useState(false);
+  const [state, setState] = useState<TypeState>({
+    word: 0,
+    length: 0,
+    deleting: false,
+  });
   const reduce = useReducedMotion();
+  const { word, length, deleting } = state;
 
   useEffect(() => {
     if (reduce || !enabled) return;
-    const word = words[i % words.length];
-    let t: ReturnType<typeof setTimeout>;
-    if (!deleting && text === word) {
-      t = setTimeout(() => setDeleting(true), 1800);
-    } else if (deleting && text === "") {
-      setDeleting(false);
-      setI((v) => v + 1);
-    } else {
-      t = setTimeout(
-        () =>
-          setText(word.slice(0, deleting ? text.length - 1 : text.length + 1)),
-        deleting ? 40 : 90,
-      );
-    }
+    const full = !deleting && length === words[word].length;
+    const t = setTimeout(
+      () => setState((s) => nextTypeState(s, words)),
+      full ? 1800 : deleting ? 40 : 90,
+    );
     return () => clearTimeout(t);
-  }, [text, deleting, i, words, reduce, enabled]);
+  }, [word, length, deleting, words, reduce, enabled]);
 
-  return reduce ? words[0] : text;
+  return reduce ? words[0] : words[word].slice(0, length);
 }
 
 export function Hero() {
@@ -78,12 +86,6 @@ export function Hero() {
   const my = useMotionValue(0);
   const sx = useSpring(mx, { stiffness: 90, damping: 20 });
   const sy = useSpring(my, { stiffness: 90, damping: 20 });
-  const sq1x = useTransform(sx, (v) => v * 34);
-  const sq1y = useTransform(sy, (v) => v * 34);
-  const sq2x = useTransform(sx, (v) => v * 20);
-  const sq2y = useTransform(sy, (v) => v * 20);
-  const sq3x = useTransform(sx, (v) => v * -26);
-  const sq3y = useTransform(sy, (v) => v * -26);
   const gridX = useTransform(sx, (v) => v * 10);
   const gridMY = useTransform(sy, (v) => v * 10);
 
@@ -105,12 +107,12 @@ export function Hero() {
         mx.set(0);
         my.set(0);
       }}
-      className="relative flex min-h-screen items-center overflow-hidden py-28 lg:py-0"
+      className="relative flex min-h-svh items-center overflow-hidden py-28 lg:py-24"
     >
       {/* blueprint grid (parallax on scroll + cursor) */}
       <motion.div
         aria-hidden
-        style={{ y: bgY, x: gridX, translateY: gridMY }}
+        style={reduce ? undefined : { y: bgY, x: gridX, translateY: gridMY }}
         className="pointer-events-none absolute inset-0 -z-20"
       >
         <div
@@ -128,51 +130,36 @@ export function Hero() {
         />
       </motion.div>
 
-      {/* accent squares (cursor parallax) */}
-      <motion.div
-        aria-hidden
-        style={{ x: sq1x, y: sq1y }}
-        className="pointer-events-none absolute right-[12%] top-[22%] -z-10 hidden size-28 bg-primary/80 sm:block"
-      />
-      <motion.div
-        aria-hidden
-        style={{ x: sq2x, y: sq2y }}
-        className="pointer-events-none absolute right-[26%] top-[52%] -z-10 hidden size-16 bg-primary/40 sm:block"
-      />
-      <motion.div
-        aria-hidden
-        style={{ x: sq3x, y: sq3y }}
-        className="pointer-events-none absolute bottom-[18%] right-[18%] -z-10 hidden size-20 border-2 border-primary sm:block"
-      />
-
       {/* corner labels + crosshairs */}
       <span className="absolute left-6 top-16 z-10 hidden font-mono text-xs tracking-widest text-muted-foreground sm:block">
-        // PORTFOLIO
+        {"// PORTFOLIO"}
       </span>
       <span className="absolute right-6 top-16 z-10 hidden font-mono text-xs tracking-widest text-muted-foreground sm:block">
         FIG.01 / HERO
       </span>
-      <span className="pointer-events-none absolute left-6 top-28 hidden font-mono text-muted-foreground/50 sm:block">
+      <span aria-hidden className="pointer-events-none absolute left-6 top-28 hidden font-mono text-muted-foreground/50 sm:block">
         +
       </span>
-      <span className="pointer-events-none absolute bottom-16 right-6 hidden font-mono text-muted-foreground/50 sm:block">
+      <span aria-hidden className="pointer-events-none absolute bottom-16 right-6 hidden font-mono text-muted-foreground/50 sm:block">
         +
       </span>
 
       {/* content */}
       <motion.div
-        style={{ y: contentY, opacity: fade }}
+        style={reduce ? undefined : { y: contentY, opacity: fade }}
         variants={container}
         initial="hidden"
         animate={booted ? "show" : "hidden"}
-        className="mx-auto w-full max-w-7xl px-6"
+        data-story-content
+        className="relative mx-auto w-full max-w-7xl px-6"
       >
-        <motion.p
+        {/* Kiki: beside the name on small screens, in the free right side on desktop */}
+        <motion.div
           variants={item}
-          className="mb-6 font-mono text-sm text-muted-foreground"
+          className="absolute right-6 top-0 h-fit w-[min(6rem,calc(100vw-16rem))] sm:w-40 lg:inset-y-0 lg:my-auto lg:w-60 xl:right-24 xl:w-80"
         >
-          <span className="text-primary">&gt;</span> hello, world_
-        </motion.p>
+          <HeroKiki />
+        </motion.div>
 
         <motion.h1
           variants={item}
@@ -181,7 +168,7 @@ export function Hero() {
           {nameWords.map((word, i) => (
             <span
               key={i}
-              className="block transition-colors duration-300 hover:text-primary cursor-pointer"
+              className="block transition-colors hover:text-accent-text"
             >
               {word}
             </span>
@@ -192,9 +179,9 @@ export function Hero() {
           variants={item}
           className="mt-6 flex min-h-8 items-center gap-2 font-mono text-lg text-muted-foreground sm:text-2xl"
         >
-          <span className="text-primary">›</span>
+          <span className="text-accent-text">›</span>
           <span>{role}</span>
-          <span className="ml-0.5 inline-block h-6 w-0.5 animate-pulse bg-primary" />
+          <span className="ml-0.5 inline-block h-6 w-0.5 animate-pulse motion-reduce:animate-none bg-primary" />
         </motion.div>
 
         <motion.p
@@ -203,6 +190,21 @@ export function Hero() {
         >
           I build web and mobile apps end to end, from APIs to interfaces. Most of what I ship runs in production, used by real people every day.
         </motion.p>
+
+        <motion.div variants={item} className="mt-8 flex flex-wrap gap-4 font-mono text-sm">
+          <SectionLink
+            href="/#work"
+            className="flex h-12 items-center border border-primary bg-primary px-6 text-primary-foreground transition-opacity hover:opacity-90"
+          >
+            View work
+          </SectionLink>
+          <SectionLink
+            href="/#contact"
+            className="flex h-12 items-center border border-border px-6 transition-colors hover:border-primary hover:text-accent-text"
+          >
+            Contact
+          </SectionLink>
+        </motion.div>
       </motion.div>
 
       {/* scroll indicator */}
@@ -214,7 +216,7 @@ export function Hero() {
         transition={{ delay: 1.2 }}
         className="absolute bottom-8 left-1/2 -translate-x-1/2"
       >
-        <ArrowDown className="size-4 animate-bounce text-muted-foreground" />
+        <ArrowDown className="size-4 animate-bounce motion-reduce:animate-none text-muted-foreground" />
       </motion.div>
     </section>
   );

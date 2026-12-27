@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="248" viewBox="0 0 240 248" fill="none">
+  <ellipse id="shadow" cx="120" cy="236" rx="68" ry="10" fill="#EDE3E5"/>
+  <g id="feet" fill="#7CCBFA">
+    <ellipse cx="92" cy="220" rx="20" ry="14"/>
+    <ellipse cx="148" cy="220" rx="20" ry="14"/>
+  </g>
+  <g id="ears">
+    <rect x="68" y="24" width="32" height="88" rx="16" fill="#7CCBFA"/>
+    <path d="M136 88L150 112L188 40" stroke="#7CCBFA" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <ellipse id="body" cx="120" cy="156" rx="80" ry="64" fill="#A9DEFC"/>
+  <g id="cheeks" fill="#F4B8C3">
+    <ellipse cx="76" cy="172" rx="12" ry="7"/>
+    <ellipse cx="164" cy="172" rx="12" ry="7"/>
+  </g>
+  <g id="face">
+    <path d="M80 148H104M136 148H160" stroke="#2B1E24" stroke-width="7" stroke-linecap="round"/>
+    <path d="M114 174H126" stroke="#2B1E24" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <path id="zzz" d="M196 116H212.5L196 134H212.5" stroke="#7A6A72" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
